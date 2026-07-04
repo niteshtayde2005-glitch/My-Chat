@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyChat</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            💬 MyChat
+        </div>
+
+        <div class="name-box">
+            <input type="text" id="username" placeholder="Enter your name">
+        </div>
+
+        <div id="chat"></div>
+
+        <div class="bottom">
+            <input
+                type="text"
+                id="message"
+                placeholder="Type a message...">
+
+            <button id="send">
+                Send
+            </button>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
