@@ -1,5 +1,5 @@
-console.log("AUTH LOADED");
 import { auth } from "./firebase.js";
+import { createUserProfile } from "./user.js";
 
 import {
   createUserWithEmailAndPassword,
@@ -8,83 +8,120 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-// ---------------- SIGN UP ----------------
+console.log("AUTH LOADED");
+
+// =======================
+// SIGN UP
+// =======================
 
 const signupBtn = document.getElementById("signup");
 
 if (signupBtn) {
-    signupBtn.addEventListener("click", () => {
 
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
+  signupBtn.addEventListener("click", async () => {
 
-        createUserWithEmailAndPassword(auth, email, password)
-            .then(() => {
-                alert("Account Created Successfully!");
-                window.location.href = "login.html";
-            })
-            .catch((error) => {
-                alert(error.message);
-            });
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-    });
+    try {
+
+      await createUserWithEmailAndPassword(auth, email, password);
+
+      await createUserProfile();
+
+      alert("Account Created Successfully!");
+
+      window.location.href = "login.html";
+
+    } catch (error) {
+
+      console.error(error);
+      alert(error.message);
+
+    }
+
+  });
+
 }
 
-// ---------------- LOGIN ----------------
+// =======================
+// LOGIN
+// =======================
 
 const loginBtn = document.getElementById("login");
 
 if (loginBtn) {
-    loginBtn.addEventListener("click", () => {
 
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
+  loginBtn.addEventListener("click", async () => {
 
-        signInWithEmailAndPassword(auth, email, password)
-            .then(() => {
-                alert("Login Successful!");
-                window.location.href = "index.html";
-            })
-            .catch((error) => {
-                alert(error.message);
-            });
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-    });
+    try {
+
+      await signInWithEmailAndPassword(auth, email, password);
+
+      await createUserProfile();
+
+      alert("Login Successful!");
+
+      window.location.href = "index.html";
+
+    } catch (error) {
+
+      console.error(error);
+      alert(error.message);
+
+    }
+
+  });
+
 }
 
-// ---------------- LOGOUT ----------------
+// =======================
+// LOGOUT
+// =======================
 
 const logoutBtn = document.getElementById("logout");
 
 if (logoutBtn) {
-    logoutBtn.addEventListener("click", () => {
 
-        signOut(auth)
-            .then(() => {
-                alert("Logged Out!");
-                window.location.href = "login.html";
-            });
+  logoutBtn.addEventListener("click", async () => {
 
-    });
+    try {
+
+      await signOut(auth);
+
+      window.location.href = "login.html";
+
+    } catch (error) {
+
+      console.error(error);
+
+    }
+
+  });
+
 }
 
-// ---------------- LOGIN CHECK ----------------
+// =======================
+// AUTH STATE
+// =======================
 
 onAuthStateChanged(auth, (user) => {
 
-    const page = window.location.pathname;
+  const page = window.location.pathname;
 
-    // अगर user login नहीं है और chat page खोल रहा है
-    if (!user && page.includes("index.html")) {
-        window.location.href = "login.html";
-    }
+  if (!user && page.includes("index.html")) {
+    window.location.href = "login.html";
+    return;
+  }
 
-    // अगर user login है और login/signup page खोल रहा है
-    if (
-        user &&
-        (page.includes("login.html") || page.includes("signup.html"))
-    ) {
-        window.location.href = "index.html";
-    }
+  if (
+    user &&
+    (page.includes("login.html") || page.includes("signup.html"))
+  ) {
+    window.location.href = "index.html";
+  }
 
 });

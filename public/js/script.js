@@ -1,63 +1,136 @@
-import { saveMessage, loadMessages } from "./firestore.js";
-
-console.log("SCRIPT LOADED");
+import { saveMessage, listenMessages } from "./firestore.js";
 
 const socket = io();
+
+// ======================
+// DOM
+// ======================
 
 const username = document.getElementById("username");
 const input = document.getElementById("message");
 const btn = document.getElementById("send");
 const chat = document.getElementById("chat");
 
+// ======================
+// Username Save
+// ======================
+
+const savedName = localStorage.getItem("username");
+
+if (savedName) {
+    username.value = savedName;
+}
+
+username.addEventListener("input", () => {
+    localStorage.setItem("username", username.value);
+});
+
+// ======================
+// Time
+// ======================
+
+function getTime(timestamp) {
+
+    if (!timestamp) {
+
+        const now = new Date();
+
+        return now.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+    }
+
+    const date = timestamp.toDate();
+
+    return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+// ======================
+// Show Message
+// ======================
+
 function showMessage(data) {
+
     const bubble = document.createElement("div");
+
     bubble.className = "bubble";
+
+    if (data.name === username.value.trim()) {
+
+        bubble.classList.add("my-message");
+
+    } else {
+
+        bubble.classList.add("other-message");
+
+    }
+
     bubble.innerHTML = `
         <strong>${data.name}</strong>
         <p>${data.text}</p>
+        <span>${getTime(data.time)}</span>
     `;
+
     chat.appendChild(bubble);
+
 }
 
-async function initChat() {
-    try {
-        const messages = await loadMessages();
-        console.log("Messages Loaded:", messages);
+// ======================
+// Realtime Messages
+// ======================
 
-        messages.forEach(showMessage);
+listenMessages((messages) => {
 
-    } catch (err) {
-        console.error("LOAD ERROR:", err);
-    }
-}
+    chat.innerHTML = "";
 
-initChat();
+    messages.forEach(showMessage);
+
+    chat.scrollTop = chat.scrollHeight;
+
+});
+
+// ======================
+// Send
+// ======================
 
 async function sendMessage() {
 
-    try {
+    const msg = input.value.trim();
 
-        const data = {
-            name: username.value || "Anonymous",
-            text: input.value
-        };
+    if (!msg) return;
 
-        socket.emit("chat message", data);
+    const data = {
 
-        await saveMessage(data.name, data.text);
+        name: username.value || "Anonymous",
+        text: msg
 
-        console.log("Message Saved");
+    };
 
-        input.value = "";
+    // Socket अभी future use के लिए रहेगा
+    socket.emit("chat message", data);
 
-    } catch (err) {
+    await saveMessage(data.name, data.text);
 
-        console.error("SAVE ERROR:", err);
+    input.value = "";
 
-    }
+    input.focus();
 
 }
 
 btn.addEventListener("click", sendMessage);
 
-socket.on("chat message", showMessage);
+input.addEventListener("keydown", (e) => {
+
+    if (e.key === "Enter") {
+
+        sendMessage();
+
+    }
+
+});

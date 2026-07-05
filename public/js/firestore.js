@@ -4,34 +4,50 @@ import {
     collection,
     addDoc,
     serverTimestamp,
-    getDocs,
     query,
-    orderBy
+    orderBy,
+    onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
+// ===========================
 // Save Message
+// ===========================
+
 export async function saveMessage(name, text) {
 
     await addDoc(collection(db, "messages"), {
 
-        name: name,
-        text: text,
+        name,
+        text,
         time: serverTimestamp()
 
     });
 
 }
 
-// Load Messages
-export async function loadMessages() {
+// ===========================
+// Listen Messages (Realtime)
+// ===========================
+
+export function listenMessages(callback) {
 
     const q = query(
         collection(db, "messages"),
         orderBy("time")
     );
 
-    const snapshot = await getDocs(q);
+    return onSnapshot(q, (snapshot) => {
 
-    return snapshot.docs.map(doc => doc.data());
+        const messages = [];
+
+        snapshot.forEach((doc) => {
+
+            messages.push(doc.data());
+
+        });
+
+        callback(messages);
+
+    });
 
 }
