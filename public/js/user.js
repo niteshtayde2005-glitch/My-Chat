@@ -1,9 +1,9 @@
-import { db, auth } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 
 import {
     doc,
-    setDoc,
     getDoc,
+    setDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -11,30 +11,38 @@ export async function createUserProfile() {
 
     const user = auth.currentUser;
 
-    if (!user) return;
+    if (!user) {
+        console.log("User not logged in.");
+        return;
+    }
 
-    const ref = doc(db, "users", user.uid);
+    try {
 
-    const snap = await getDoc(ref);
+        const userRef = doc(db, "users", user.uid);
 
-    if (!snap.exists()) {
+        const userSnap = await getDoc(userRef);
 
-        await setDoc(ref, {
+        if (userSnap.exists()) {
+            console.log("User already exists.");
+            return;
+        }
+
+        await setDoc(userRef, {
 
             uid: user.uid,
+            name: user.displayName || "Anonymous",
             email: user.email,
-            name: "",
             photo: "",
             status: "online",
-            lastSeen: serverTimestamp()
+            createdAt: serverTimestamp()
 
         });
 
-        console.log("User Profile Created");
+        console.log("User profile created.");
 
-    } else {
+    } catch (error) {
 
-        console.log("User Already Exists");
+        console.error("Create User Error:", error);
 
     }
 

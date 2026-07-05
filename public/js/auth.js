@@ -2,126 +2,148 @@ import { auth } from "./firebase.js";
 import { createUserProfile } from "./user.js";
 
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    updateProfile
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 console.log("AUTH LOADED");
 
-// =======================
+// ======================
 // SIGN UP
-// =======================
+// ======================
 
 const signupBtn = document.getElementById("signup");
 
 if (signupBtn) {
 
-  signupBtn.addEventListener("click", async () => {
+    signupBtn.addEventListener("click", async () => {
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-    try {
+        if (!name || !email || !password) {
+            alert("Please fill all fields.");
+            return;
+        }
 
-      await createUserWithEmailAndPassword(auth, email, password);
+        try {
 
-      await createUserProfile();
+            const userCredential = await createUserWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
 
-      alert("Account Created Successfully!");
+            await updateProfile(userCredential.user, {
+                displayName: name
+            });
 
-      window.location.href = "login.html";
+            await createUserProfile();
 
-    } catch (error) {
+            alert("Account created successfully!");
 
-      console.error(error);
-      alert(error.message);
+            window.location.href = "login.html";
 
-    }
+        } catch (error) {
 
-  });
+            console.error(error);
+            alert(error.message);
+
+        }
+
+    });
 
 }
 
-// =======================
+// ======================
 // LOGIN
-// =======================
+// ======================
 
 const loginBtn = document.getElementById("login");
 
 if (loginBtn) {
 
-  loginBtn.addEventListener("click", async () => {
+    loginBtn.addEventListener("click", async () => {
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-    try {
+        if (!email || !password) {
+            alert("Please fill all fields.");
+            return;
+        }
 
-      await signInWithEmailAndPassword(auth, email, password);
+        try {
 
-      await createUserProfile();
+            await signInWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
 
-      alert("Login Successful!");
+            window.location.href = "index.html";
 
-      window.location.href = "index.html";
+        } catch (error) {
 
-    } catch (error) {
+            console.error(error);
+            alert(error.message);
 
-      console.error(error);
-      alert(error.message);
+        }
 
-    }
-
-  });
+    });
 
 }
 
-// =======================
+// ======================
 // LOGOUT
-// =======================
+// ======================
 
 const logoutBtn = document.getElementById("logout");
 
 if (logoutBtn) {
 
-  logoutBtn.addEventListener("click", async () => {
+    logoutBtn.addEventListener("click", async () => {
 
-    try {
+        await signOut(auth);
 
-      await signOut(auth);
+        window.location.href = "login.html";
 
-      window.location.href = "login.html";
-
-    } catch (error) {
-
-      console.error(error);
-
-    }
-
-  });
+    });
 
 }
 
-// =======================
+// ======================
 // AUTH STATE
-// =======================
+// ======================
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
 
-  const page = window.location.pathname;
+    const page = window.location.pathname;
 
-  if (!user && page.includes("index.html")) {
-    window.location.href = "login.html";
-    return;
-  }
+    if (user) {
 
-  if (
-    user &&
-    (page.includes("login.html") || page.includes("signup.html"))
-  ) {
-    window.location.href = "index.html";
-  }
+        await createUserProfile();
+
+        if (
+            page.includes("login.html") ||
+            page.includes("signup.html")
+        ) {
+
+            window.location.href = "index.html";
+        }
+
+    } else {
+
+        if (page.includes("index.html")) {
+
+            window.location.href = "login.html";
+
+        }
+
+    }
 
 });

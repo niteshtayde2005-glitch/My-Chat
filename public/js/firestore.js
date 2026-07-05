@@ -1,4 +1,4 @@
-import { db } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 
 import {
     collection,
@@ -15,10 +15,18 @@ import {
 
 export async function saveMessage(name, text) {
 
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Please login again.");
+        return;
+    }
+
     await addDoc(collection(db, "messages"), {
 
-        name,
-        text,
+        uid: user.uid,
+        name: name,
+        text: text,
         time: serverTimestamp()
 
     });
@@ -26,7 +34,7 @@ export async function saveMessage(name, text) {
 }
 
 // ===========================
-// Listen Messages (Realtime)
+// Listen Messages
 // ===========================
 
 export function listenMessages(callback) {
