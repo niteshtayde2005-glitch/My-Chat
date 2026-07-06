@@ -11,33 +11,115 @@
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <div class="header">
+    <!-- Header -->
+    <div class="header">
+
+        <div class="logo">
             💬 MyChat
-            <button id="logout">Logout</button>
         </div>
 
-        <div class="name-box">
-            <input type="text" id="username" placeholder="Enter your name">
-        </div>
-
-        <div id="chat"></div>
-
-        <div class="bottom">
-            <input
-                type="text"
-                id="message"
-                placeholder="Type a message...">
-
-            <button id="send">
-                Send
-            </button>
-        </div>
+        <button id="logout">
+            Logout
+        </button>
 
     </div>
 
-   <script src="/socket.io/socket.io.js"></script>
+    <!-- Username -->
+    <div class="name-box">
+
+        <input
+            type="text"
+            id="username"
+            placeholder="Enter your name">
+
+    </div>
+
+    <!-- Chat -->
+    <div id="chat"></div>
+
+    <!-- Bottom -->
+    <div class="bottom">
+
+    <button id="emoji-btn" title="Emoji">😀</button>
+
+    <button id="attach-btn" title="Attachment">📎</button>
+
+    <button id="image-btn" title="Image">📷</button>
+
+    <input
+        type="file"
+        id="file-input"
+        hidden>
+
+    <input
+        type="file"
+        id="image-input"
+        accept="image/*"
+        hidden>
+
+    <input
+        type="text"
+        id="message"
+        placeholder="Type a message...">
+
+    <button id="send">➤</button>
+
+</div>
+
+    <!-- Emoji Picker -->
+    <div id="emoji-box" class="emoji-box">
+
+        <span>😀</span>
+        <span>😁</span>
+        <span>😂</span>
+        <span>🤣</span>
+        <span>😊</span>
+        <span>😍</span>
+        <span>😎</span>
+        <span>😘</span>
+        <span>❤️</span>
+        <span>💙</span>
+        <span>💚</span>
+        <span>💛</span>
+        <span>🧡</span>
+        <span>💜</span>
+
+        <span>👍</span>
+        <span>👌</span>
+        <span>👏</span>
+        <span>🙏</span>
+        <span>💪</span>
+        <span>🎉</span>
+        <span>🔥</span>
+        <span>⭐</span>
+        <span>🚀</span>
+
+        <span>🎂</span>
+        <span>☕</span>
+        <span>🍕</span>
+        <span>🍔</span>
+
+        <span>⚽</span>
+        <span>🏏</span>
+        <span>🎮</span>
+        <span>📚</span>
+        <span>💻</span>
+        <span>📱</span>
+
+        <span>😴</span>
+        <span>🤔</span>
+        <span>😡</span>
+        <span>😢</span>
+        <span>😭</span>
+        <span>😅</span>
+
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
 <script type="module" src="js/auth.js"></script>
 <script type="module" src="js/script.js"></script>
 

@@ -10,23 +10,31 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 // ===========================
-// Save Message
+// SAVE MESSAGE (Universal)
 // ===========================
 
-export async function saveMessage(name, text) {
+export async function saveMessage({
+
+    type = "text",
+    name,
+    text = "",
+    fileUrl = "",
+    fileName = ""
+
+}) {
 
     const user = auth.currentUser;
 
-    if (!user) {
-        alert("Please login again.");
-        return;
-    }
+    if (!user) return;
 
     await addDoc(collection(db, "messages"), {
 
         uid: user.uid,
-        name: name,
-        text: text,
+        name,
+        type,
+        text,
+        fileUrl,
+        fileName,
         time: serverTimestamp()
 
     });
@@ -34,7 +42,7 @@ export async function saveMessage(name, text) {
 }
 
 // ===========================
-// Listen Messages
+// LISTEN
 // ===========================
 
 export function listenMessages(callback) {
